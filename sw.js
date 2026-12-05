@@ -1,0 +1,4 @@
+const C='eglom-ops-v4',A=['favicon.ico','favicon-32.png','./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','fonts/PlusJakartaSans.ttf','fonts/Fraunces.ttf','fonts/NotoSansEthiopic.ttf','fonts/NotoSerifEthiopic.ttf'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||(u.origin!=location.origin&&u.hostname!='www.gstatic.com'))return;e.respondWith(Promise.race([fetch(e.request),new Promise((_,j)=>setTimeout(j,4000))]).then(r=>{if(r.ok){const x=r.clone();caches.open(C).then(c=>c.put(e.request,x))}return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('index.html'))))});
